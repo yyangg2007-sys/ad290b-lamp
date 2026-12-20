@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>燈具外觀與構造完整工程圖組模擬器 (W12 完整版)</title>
+  <style>
+    :root {
+      --bg-page: #f5f2eb;
+      --bg-card: #fcfbf9;
+      --bg-canvas: #f9f8f5;
+      --ink-main: #2c2520;
+      --ink-sub: #7a7067;
+      --accent-brown: #8c4a32;
+      --accent-brown-hover: #723b27;
+      --border-soft: #e2dcd2;
+      --border-inner: #ebe6dd;
+      --fill-part-light: #dfd7cb;
+      --fill-part-mid: #c5b9a8;
+      --fill-part-dark: #b3a490;
+      --stroke-part: #3b322c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    /* 頂部標題列 */
+    header {
+      padding: 20px 36px 16px 36px;
+      border-bottom: 1px solid var(--border-soft);
+      background-color: var(--bg-page);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink-main);
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-badge {
+      font-size: 0.82rem;
+      color: var(--accent-brown);
+      background: #efe8de;
+      border: 1px solid #dfd3c3;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* 主版面 */
+    .main-layout {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 20px 32px 40px 32px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    /* 通用卡片樣式 */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(44, 37, 32, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin: 0;
+    }
+
+    .scale-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-brown);
+      background: #f3ece2;
+      border: 1px solid #dfd3c3;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    /* 主分頁切換列 */
+    .main-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #ece5da;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover {
+      color: var(--ink-main);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--accent-brown);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 次級切換按鈕列 */
+    .mode-tabs {
+      display: inline-flex;
+      background: #eee8de;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-sub);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--accent-brown);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 左側參數控制清單 */
+    .param-item {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-inner);
+    }
+
+    .param-item:first-of-type {
+      padding-top: 2px;
+    }
+
+    .param-item:last-of-type {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .param-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .param-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .param-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-brown);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e5dfd5;
+      border-radius: 999px;
+      outline: none;
+      margin: 4px 0 4px 0;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-brown);
+      border: 2px solid #fcfbf9;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .param-desc {
+      font-size: 0.77rem;
+      color: var(--ink-sub);
+      margin: 0;
+    }
+
+    /* 右側內容區 */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .views-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .views-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .views-grid-2, .views-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-frame {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-inner);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 底部圖面匯出列 */
+    .export-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .export-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background-color: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background-color: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background-color: #f2ede4;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-brown);
+      color: #ffffff;
+      border-color: var(--accent-brown);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-brown-hover);
+      border-color: var(--accent-brown-hover);
+    }
+
+    /* SVG 文字樣式 */
+    .svg-part-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      fill: #2c2520;
+    }
+
+    .svg-sub-label {
+      font-size: 10.5px;
+      fill: #7a7067;
+    }
+
+    .svg-dim-label {
+      font-size: 11px;
+      fill: #4f463f;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .svg-caption {
+      font-size: 11.5px;
+      fill: #7a7067;
+    }
+
+    /* ================= A4 列印圖組排版樣式 ================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      header, .left-sidebar, .main-nav, .export-card, .no-print {
+        display: none !important;
+      }
+      .main-layout {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .right-column {
+        display: block !important;
+      }
+      .tab-panel {
+        display: block !important;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 16px;
+      }
+      .tab-panel:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #999 !important;
+        padding: 12px !important;
+        margin-bottom: 12px !important;
+        background: #ffffff !important;
+        break-inside: avoid;
+      }
+      .views-grid-2 {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+      }
+      .views-grid-3 {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr 1fr !important;
+        gap: 8px !important;
+      }
+      .svg-frame {
+        background: #ffffff !important;
+        border: 1px solid #bbb !important;
+      }
+      .print-sheet-header {
+        display: flex !important;
+        justify-content: space-between;
+        border-bottom: 2px solid #2c2520;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        font-size: 12px;
+      }
+    }
+
+    .print-sheet-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>燈具外觀與構造完整工程圖組模擬器</h1>
+      <p>W12 完整版｜含整體三視圖、各零件三視圖 (a)(b)(c)(d)、3D 立體圖、爆炸圖與剖面圖｜尺寸即時連動</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" onclick="window.print()">列印／輸出 A4 PDF 圖組</button>
+      <div class="header-badge">單位：mm｜W12 完整圖組版</div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <!-- 左側：尺寸參數面板 -->
+    <section class="card left-sidebar">
+      <div class="card-header">
+        <h2 class="card-title">手繪圖尺寸參數 (mm)</h2>
+      </div>
+
+      <!-- 1. 底座外徑 (d) -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">底座外徑 (d) [A外觀 / C(d)]</span>
+          <span class="param-val" id="val_d_w">160</span>
+        </div>
+        <input type="range" id="in_d_w" min="100" max="240" step="1" value="160" />
+        <p class="param-desc" id="desc_d_w">手繪標註 Ø160 mm（內縮階梯 Ø140 mm）</p>
+      </div>
+
+      <!-- 2. 底座總高度 (d) -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">底座總高度 (d)</span>
+          <span class="param-val" id="val_d_h">17</span>
+        </div>
+        <input type="range" id="in_d_h" min="12" max="45" step="1" value="17" />
+        <p class="param-desc" id="desc_d_h">雙層階梯底座（上盤 10 mm + 下縮 7 mm）</p>
+      </div>
+
+      <!-- 3. 燈柱高度 (c) -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">燈柱高度 (c)</span>
+          <span class="param-val" id="val_c_h">220</span>
+        </div>
+        <input type="range" id="in_c_h" min="120" max="420" step="1" value="220" />
+        <p class="param-desc" id="desc_c_h">中段附手繪折斷線與底部螺紋牙口</p>
+      </div>
+
+      <!-- 4. 燈柱外徑 (c) -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">燈柱外徑 (c)</span>
+          <span class="param-val" id="val_c_w">13</span>
+        </div>
+        <input type="range" id="in_c_w" min="8" max="24" step="1" value="13" />
+        <p class="param-desc" id="desc_c_w">手繪標註 Ø12~13 mm（中心穿線孔 Ø8 mm）</p>
+      </div>
+
+      <!-- 5. 螺紋接頭 (b) 外徑 -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">螺紋接頭外徑 (b)</span>
+          <span class="param-val" id="val_b_w">32</span>
+        </div>
+        <input type="range" id="in_b_w" min="24" max="56" step="1" value="32" />
+        <p class="param-desc" id="desc_b_w">手繪 C(b)：上段螺紋 Ø28 (高30) / 下段 Ø32 (高30)</p>
+      </div>
+
+      <!-- 6. 頂部套筒 (a) 外徑 -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">頂部套筒外徑 (a)</span>
+          <span class="param-val" id="val_a_w">32</span>
+        </div>
+        <input type="range" id="in_a_w" min="24" max="56" step="1" value="32" />
+        <p class="param-desc" id="desc_a_w">手繪 C(a)：圓筒外徑 Ø32 mm / 內孔 Ø27 mm</p>
+      </div>
+
+      <!-- 7. 頂部燈罩投影外徑 (A外觀) -->
+      <div class="param-item">
+        <div class="param-top">
+          <span class="param-name">頂部投影外徑 [A外觀]</span>
+          <span class="param-val" id="val_top_w">300</span>
+        </div>
+        <input type="range" id="in_top_w" min="200" max="360" step="5" value="300" />
+        <p class="param-desc" id="desc_top_w">手繪 A外觀 俯視圖最外圈標註 Ø300 mm</p>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button type="button" class="btn" style="width: 100%;" id="btnReset">重設手繪預設值</button>
+      </div>
+    </section>
+
+    <!-- 右側：四大工程圖組分頁 -->
+    <div class="right-column">
+      <!-- 分頁切換導覽列 -->
+      <nav class="main-nav">
+        <button type="button" class="nav-btn active" data-target="panel-overall">1. 燈具整體三視圖（前／俯／右側）</button>
+        <button type="button" class="nav-btn" data-target="panel-parts">2. 各零件三視圖 (a)(b)(c)(d)</button>
+        <button type="button" class="nav-btn" data-target="panel-iso">3. 整體立體圖 ＆ 爆炸圖</button>
+        <button type="button" class="nav-btn" data-target="panel-section">4. 組合與零件剖面圖（內部構造）</button>
+      </nav>
+
+      <!-- ==================== 分頁 1：燈具整體三視圖 ==================== -->
+      <div id="panel-overall" class="tab-panel active">
+        <div class="print-sheet-header">
+          <strong>圖號 01｜燈具整體三視圖（正視圖・俯視圖・右側視圖）</strong>
+          <span>單位：mm ｜ 標註比例：1 : 2（A4 列印校準圖）</span>
+        </div>
+        <div class="views-grid-3">
+          <!-- 1-1 整體正視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">整體正視圖 (Front)</h2>
+              <span class="scale-badge">比例 1:2</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="overallFrontSvg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 10 2 L 2 5 L 10 8 z" fill="#5c534b" />
+                  </marker>
+                  <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 2 L 8 5 L 0 8 z" fill="#5c534b" />
+                  </marker>
+                </defs>
+                <!-- 中心軸線 -->
+                <line id="of_axis" x1="185" y1="22" x2="185" y2="465" stroke="#b8afa2" stroke-width="1" stroke-dasharray="10 3 2 3" />
+                <!-- 左側總高標註 -->
+                <line id="of_top_ext" x1="42" y1="42" x2="185" y2="42" stroke="#d5cec2" stroke-width="1" stroke-dasharray="3 3" />
+                <line id="of_bot_ext" x1="42" y1="430" x2="185" y2="430" stroke="#d5cec2" stroke-width="1" stroke-dasharray="3 3" />
+                <line id="of_h_line" x1="48" y1="44" x2="48" y2="428" stroke="#5c534b" stroke-width="1.2" marker-start="url(#arrS)" marker-end="url(#arrE)" />
+                <text id="of_h_text" x="35" y="236" text-anchor="middle" transform="rotate(-90 35 236)" class="svg-dim-label">總高 327 mm</text>
+
+                <!-- 組合本體（a + b + c + d） -->
+                <rect id="of_a" x="165" y="42" width="40" height="28" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="of_b_top" x="168" y="70" width="34" height="28" fill="#d5cbbd" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="of_b_bot" x="165" y="98" width="40" height="28" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="of_c_up" x="177" y="126" width="16" height="120" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="of_c_lo" x="177" y="260" width="16" height="120" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <polyline id="of_brk_1" points="173,246 181,246 184,239 187,253 190,246 197,246" fill="none" stroke="#3b322c" stroke-width="1.3" />
+                <polyline id="of_brk_2" points="173,260 181,260 184,253 187,267 190,260 197,260" fill="none" stroke="#3b322c" stroke-width="1.3" />
+                <rect id="of_d_top" x="105" y="380" width="160" height="14" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="of_d_bot" x="115" y="394" width="140" height="10" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+
+                <!-- 底部底座外徑標註 -->
+                <line id="of_w_ext_l" x1="105" y1="406" x2="105" y2="442" stroke="#7a7067" stroke-width="1" />
+                <line id="of_w_ext_r" x1="265" y1="406" x2="265" y2="442" stroke="#7a7067" stroke-width="1" />
+                <line id="of_w_line" x1="107" y1="436" x2="263" y2="436" stroke="#5c534b" stroke-width="1.2" marker-start="url(#arrS)" marker-end="url(#arrE)" />
+                <text id="of_w_text" x="185" y="454" text-anchor="middle" class="svg-dim-label">底座外徑 Ø160 mm</text>
+                <text x="185" y="495" text-anchor="middle" class="svg-caption">整體正視圖（A外觀組合狀態｜比例 1:2）</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 1-2 整體俯視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">整體俯視圖 (Top)</h2>
+              <span class="scale-badge">比例 1:2</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="overallTopSvg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+                <line x1="180" y1="40" x2="180" y2="410" stroke="#c8bfb2" stroke-width="1" stroke-dasharray="10 3 2 3" />
+                <line x1="20" y1="225" x2="340" y2="225" stroke="#c8bfb2" stroke-width="1" stroke-dasharray="10 3 2 3" />
+
+                <circle id="ot_shade" cx="180" cy="225" r="135" fill="#f2ede4" fill-opacity="0.7" stroke="#3b322c" stroke-width="1.5" />
+                <circle id="ot_base" cx="180" cy="225" r="72" fill="#ebe6de" stroke="#3b322c" stroke-width="1.5" />
+                <circle id="ot_step" cx="180" cy="225" r="63" fill="none" stroke="#7a7067" stroke-width="1.1" stroke-dasharray="4 3" />
+                <circle id="ot_collar" cx="180" cy="225" r="16" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.3" />
+                <circle id="ot_pole" cx="180" cy="225" r="8" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.1" />
+                <circle id="ot_hole" cx="180" cy="225" r="4.5" fill="#f9f8f5" stroke="#3b322c" stroke-width="1.2" />
+
+                <!-- 引線標註 -->
+                <polyline points="184,221 225,165 325,165" fill="none" stroke="#7a7067" stroke-width="1" />
+                <text id="ot_note_top" x="228" y="160" class="svg-sub-label">中心孔 Ø8 / 接頭 Ø32</text>
+
+                <polyline points="230,275 262,310 335,310" fill="none" stroke="#8c4a32" stroke-width="1.1" />
+                <text id="ot_note_base" x="265" y="305" class="svg-dim-label" style="fill:#8c4a32;">底座 Ø160</text>
+
+                <!-- 底部外徑標註 -->
+                <line id="ot_dim_l" x1="45" y1="392" x2="45" y2="404" stroke="#5c534b" stroke-width="1.2" />
+                <line id="ot_dim_r" x1="315" y1="392" x2="315" y2="404" stroke="#5c534b" stroke-width="1.2" />
+                <line id="ot_dim_line" x1="47" y1="398" x2="313" y2="398" stroke="#5c534b" stroke-width="1.2" marker-start="url(#arrS)" marker-end="url(#arrE)" />
+                <text id="ot_dim_text" x="180" y="418" text-anchor="middle" class="svg-dim-label">頂部投影外徑 Ø300 mm</text>
+                <text x="180" y="495" text-anchor="middle" class="svg-caption">整體俯視圖（同心圓投影｜比例 1:2）</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 1-3 整體右側視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">整體右側視圖 (Right)</h2>
+              <span class="scale-badge">比例 1:2</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="overallRightSvg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+                <line x1="175" y1="22" x2="175" y2="465" stroke="#b8afa2" stroke-width="1" stroke-dasharray="10 3 2 3" />
+                <!-- 右側視圖幾何與正視圖對齊同高，顯示內部隱藏孔虛線 -->
+                <rect id="or_a" x="155" y="42" width="40" height="28" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <line id="or_a_hl" x1="159" y1="42" x2="159" y2="70" stroke="#6e645b" stroke-width="1" stroke-dasharray="3 2" />
+                <line id="or_a_hr" x1="191" y1="42" x2="191" y2="70" stroke="#6e645b" stroke-width="1" stroke-dasharray="3 2" />
+
+                <rect id="or_b_top" x="158" y="70" width="34" height="28" fill="#d5cbbd" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="or_b_bot" x="155" y="98" width="40" height="28" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="or_c_up" x="167" y="126" width="16" height="120" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="or_c_lo" x="167" y="260" width="16" height="120" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <polyline id="or_brk_1" points="163,246 171,246 174,239 177,253 180,246 187,246" fill="none" stroke="#3b322c" stroke-width="1.3" />
+                <polyline id="or_brk_2" points="163,260 171,260 174,253 177,267 180,260 187,260" fill="none" stroke="#3b322c" stroke-width="1.3" />
+
+                <rect id="or_d_top" x="95" y="380" width="160" height="14" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="or_d_bot" x="105" y="394" width="140" height="10" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+
+                <!-- 零件高度分段標註 -->
+                <text id="or_dim_a" x="268" y="59" class="svg-sub-label">(a) H=30</text>
+                <text id="or_dim_b" x="268" y="102" class="svg-sub-label">(b) H=60</text>
+                <text id="or_dim_c" x="268" y="255" class="svg-sub-label">(c) H=220</text>
+                <text id="or_dim_d" x="268" y="396" class="svg-sub-label">(d) H=17</text>
+
+                <text x="175" y="495" text-anchor="middle" class="svg-caption">整體右側視圖（含內部隱藏孔虛線｜比例 1:2）</text>
+              </svg>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== 分頁 2：各零件三視圖 (a)(b)(c)(d) ==================== -->
+      <div id="panel-parts" class="tab-panel">
+        <div class="print-sheet-header">
+          <strong>圖號 02｜個別零件三視圖（零件 a 套筒・零件 b 螺紋接頭・零件 c 立桿・零件 d 底座）</strong>
+          <span>單位：mm ｜ 標註比例：零件(a)(b) 1:1、零件(c)(d) 1:2</span>
+        </div>
+        <div class="views-grid-2">
+          <!-- 零件 (a) 三視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">零件 (a) 頂部套筒 — 三視圖</h2>
+              <span class="scale-badge">比例 1:1</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="partASvg" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg">
+                <!-- 俯視圖 (左上) -->
+                <text x="115" y="22" text-anchor="middle" class="svg-sub-label">俯視圖 (Top)</text>
+                <line x1="115" y1="30" x2="115" y2="122" stroke="#c8bfb2" stroke-width="0.9" stroke-dasharray="8 2 2 2" />
+                <line x1="65" y1="76" x2="165" y2="76" stroke="#c8bfb2" stroke-width="0.9" stroke-dasharray="8 2 2 2" />
+                <circle id="pa_top_out" cx="115" cy="76" r="32" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <circle id="pa_top_in" cx="115" cy="76" r="27" fill="#f9f8f5" stroke="#3b322c" stroke-width="1.2" />
+                <text id="pa_top_dim" x="115" y="132" text-anchor="middle" class="svg-dim-label">外徑 Ø32 / 內孔 Ø27</text>
+
+                <!-- 正視圖 (左下) -->
+                <text x="115" y="156" text-anchor="middle" class="svg-sub-label">正視圖 (Front)</text>
+                <rect id="pa_fr_rect" x="83" y="168" width="64" height="48" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <line id="pa_fr_hl" x1="88" y1="168" x2="88" y2="216" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <line id="pa_fr_hr" x1="142" y1="168" x2="142" y2="216" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <text x="164" y="196" class="svg-dim-label">H = 30</text>
+                <text id="pa_fr_w" x="115" y="236" text-anchor="middle" class="svg-dim-label">W = Ø32 mm</text>
+
+                <!-- 右側視圖 (右下) -->
+                <text x="305" y="156" text-anchor="middle" class="svg-sub-label">右側視圖 (Right)</text>
+                <rect id="pa_rt_rect" x="273" y="168" width="64" height="48" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <line id="pa_rt_hl" x1="278" y1="168" x2="278" y2="216" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <line id="pa_rt_hr" x1="332" y1="168" x2="332" y2="216" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <text id="pa_rt_wall" x="305" y="236" text-anchor="middle" class="svg-sub-label">單邊壁厚 2.5 mm</text>
+
+                <text x="210" y="258" text-anchor="middle" class="svg-caption">零件 (a) 圓筒套筒三視圖｜比例 1:1</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 零件 (b) 三視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">零件 (b) 螺紋接頭 — 三視圖</h2>
+              <span class="scale-badge">比例 1:1</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="partBSvg" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg">
+                <!-- 俯視圖 -->
+                <text x="115" y="22" text-anchor="middle" class="svg-sub-label">俯視圖 (Top)</text>
+                <circle id="pb_top_out" cx="115" cy="72" r="32" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <circle id="pb_top_mid" cx="115" cy="72" r="28" fill="none" stroke="#5c534b" stroke-width="1.1" stroke-dasharray="3 2" />
+                <circle id="pb_top_in" cx="115" cy="72" r="13" fill="#f9f8f5" stroke="#3b322c" stroke-width="1.2" />
+                <text id="pb_top_dim" x="115" y="120" text-anchor="middle" class="svg-dim-label">Ø32 / 螺紋Ø28 / 孔Ø13</text>
+
+                <!-- 正視圖 -->
+                <text x="115" y="142" text-anchor="middle" class="svg-sub-label">正視圖 (Front)</text>
+                <rect id="pb_fr_top" x="87" y="150" width="56" height="32" fill="#d5cbbd" stroke="#3b322c" stroke-width="1.4" />
+                <line id="pb_th_1" x1="87" y1="158" x2="143" y2="158" stroke="#5c534b" stroke-width="0.9" />
+                <line id="pb_th_2" x1="87" y1="166" x2="143" y2="166" stroke="#5c534b" stroke-width="0.9" />
+                <line id="pb_th_3" x1="87" y1="174" x2="143" y2="174" stroke="#5c534b" stroke-width="0.9" />
+                <rect id="pb_fr_bot" x="83" y="182" width="64" height="32" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <line id="pb_fr_hl" x1="102" y1="150" x2="102" y2="214" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <line id="pb_fr_hr" x1="128" y1="150" x2="128" y2="214" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <text x="155" y="170" class="svg-sub-label">上高 30</text>
+                <text x="155" y="202" class="svg-sub-label">下高 30</text>
+                <text id="pb_fr_w" x="115" y="234" text-anchor="middle" class="svg-dim-label">總高 60 / 外徑 Ø32</text>
+
+                <!-- 右側視圖 -->
+                <text x="305" y="142" text-anchor="middle" class="svg-sub-label">右側視圖 (Right)</text>
+                <rect id="pb_rt_top" x="277" y="150" width="56" height="32" fill="#d5cbbd" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="pb_rt_bot" x="273" y="182" width="64" height="32" fill="#dfd7cb" stroke="#3b322c" stroke-width="1.4" />
+                <line id="pb_rt_hl" x1="292" y1="150" x2="292" y2="214" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <line id="pb_rt_hr" x1="318" y1="150" x2="318" y2="214" stroke="#5c534b" stroke-width="1" stroke-dasharray="3 2" />
+                <text id="pb_rt_hole" x="305" y="234" text-anchor="middle" class="svg-sub-label">貫穿孔 Ø13 mm</text>
+
+                <text x="210" y="258" text-anchor="middle" class="svg-caption">零件 (b) 階梯螺紋接頭三視圖｜比例 1:1</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 零件 (c) 三視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">零件 (c) 中段折斷立桿 — 三視圖</h2>
+              <span class="scale-badge">比例 1:2</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="partCSvg" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg">
+                <!-- 俯視圖 -->
+                <text x="90" y="24" text-anchor="middle" class="svg-sub-label">俯視圖 (Top)</text>
+                <circle id="pc_top_out" cx="90" cy="70" r="18" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <circle id="pc_top_in" cx="90" cy="70" r="10" fill="#f9f8f5" stroke="#3b322c" stroke-width="1.2" />
+                <text id="pc_top_dim" x="90" y="108" text-anchor="middle" class="svg-dim-label">外徑 Ø13 / 穿線孔 Ø8</text>
+
+                <!-- 正視圖 -->
+                <text x="210" y="24" text-anchor="middle" class="svg-sub-label">正視圖 (Front)</text>
+                <rect id="pc_fr_up" x="200" y="36" width="20" height="75" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="pc_fr_lo" x="200" y="123" width="20" height="75" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <polyline points="196,111 206,111 208,105 212,117 214,111 224,111" fill="none" stroke="#3b322c" stroke-width="1.3" />
+                <polyline points="196,123 206,123 208,117 212,129 214,123 224,123" fill="none" stroke="#3b322c" stroke-width="1.3" />
+                <rect id="pc_fr_th" x="201" y="198" width="18" height="14" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.3" />
+                <text id="pc_fr_h" x="245" y="125" class="svg-dim-label">H = 220 mm</text>
+
+                <!-- 右側視圖 -->
+                <text x="340" y="24" text-anchor="middle" class="svg-sub-label">右側視圖 (Right)</text>
+                <rect id="pc_rt_up" x="330" y="36" width="20" height="75" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="pc_rt_lo" x="330" y="123" width="20" height="75" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="pc_rt_th" x="331" y="198" width="18" height="14" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.3" />
+                <line x1="335" y1="36" x2="335" y2="212" stroke="#4a423b" stroke-width="0.9" stroke-dasharray="3 2" />
+                <line x1="345" y1="36" x2="345" y2="212" stroke="#4a423b" stroke-width="0.9" stroke-dasharray="3 2" />
+                <text x="340" y="232" text-anchor="middle" class="svg-sub-label">含底部外螺紋段</text>
+
+                <text x="210" y="258" text-anchor="middle" class="svg-caption">零件 (c) 立桿三視圖（附折斷線）｜比例 1:2</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 零件 (d) 三視圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">零件 (d) 雙階梯底座 — 三視圖</h2>
+              <span class="scale-badge">比例 1:2</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="partDSvg" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg">
+                <!-- 俯視圖 -->
+                <text x="105" y="22" text-anchor="middle" class="svg-sub-label">俯視圖 (Top)</text>
+                <circle id="pd_top_out" cx="105" cy="82" r="52" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.4" />
+                <circle id="pd_top_step" cx="105" cy="82" r="45.5" fill="none" stroke="#5c534b" stroke-width="1.1" stroke-dasharray="4 3" />
+                <circle id="pd_top_hole" cx="105" cy="82" r="6" fill="#f9f8f5" stroke="#3b322c" stroke-width="1.2" />
+                <text id="pd_top_dim" x="105" y="150" text-anchor="middle" class="svg-dim-label">外徑 Ø160 / 內階梯 Ø140</text>
+
+                <!-- 正視圖 -->
+                <text x="105" y="174" text-anchor="middle" class="svg-sub-label">正視圖 (Front)</text>
+                <rect id="pd_fr_top" x="45" y="184" width="120" height="12" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="pd_fr_bot" x="52.5" y="196" width="105" height="9" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <text id="pd_fr_h" x="172" y="199" class="svg-dim-label">H=17</text>
+                <text id="pd_fr_w" x="105" y="224" text-anchor="middle" class="svg-dim-label">上 Ø160 / 下 Ø140</text>
+
+                <!-- 右側視圖 -->
+                <text x="310" y="174" text-anchor="middle" class="svg-sub-label">右側視圖 (Right)</text>
+                <rect id="pd_rt_top" x="250" y="184" width="120" height="12" fill="#c5b9a8" stroke="#3b322c" stroke-width="1.4" />
+                <rect id="pd_rt_bot" x="257.5" y="196" width="105" height="9" fill="#b3a490" stroke="#3b322c" stroke-width="1.4" />
+                <line x1="305" y1="184" x2="305" y2="205" stroke="#4a423b" stroke-width="1" stroke-dasharray="3 2" />
+                <line x1="315" y1="184" x2="315" y2="205" stroke="#4a423b" stroke-width="1" stroke-dasharray="3 2" />
+                <text x="310" y="224" text-anchor="middle" class="svg-sub-label">中心螺紋鎖固孔</text>
+
+                <text x="210" y="258" text-anchor="middle" class="svg-caption">零件 (d) 雙階梯底座三視圖｜比例 1:2</text>
+              </svg>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== 分頁 3：整體立體圖 & 爆炸圖 ==================== -->
+      <div id="panel-iso" class="tab-panel">
+        <div class="print-sheet-header">
+          <strong>圖號 03｜燈具整體等角立體圖（組合狀態）與零件拆解爆炸圖（組裝順序）</strong>
+          <span>單位：mm ｜ 標註比例：1 : 2.5（等角軸測圖）</span>
+        </div>
+        <div class="views-grid-2">
+          <!-- 3-1 整體等角立體圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">整體等角立體圖 (3D Isometric)</h2>
+              <span class="scale-badge">比例 1:2.5</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="isoAssembledSvg" viewBox="0 0 420 520" xmlns="http://www.w3.org/2000/svg">
+                <g id="iso_assembled_layer"></g>
+                <text x="210" y="498" text-anchor="middle" class="svg-caption">燈具整體等角立體圖（同軸鎖固組合｜比例 1:2.5）</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 3-2 零件拆解爆炸圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">構造爆炸圖 (Exploded View)</h2>
+              <span class="scale-badge">比例 1:2.5</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="isoExplodedSvg" viewBox="0 0 420 520" xmlns="http://www.w3.org/2000/svg">
+                <g id="iso_exploded_layer"></g>
+                <text x="210" y="498" text-anchor="middle" class="svg-caption">構造爆炸圖（組裝順序：a 套筒 → b 接頭 → c 立桿 → d 底座）</text>
+              </svg>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== 分頁 4：全剖面圖 & 局部剖面圖 ==================== -->
+      <div id="panel-section" class="tab-panel">
+        <div class="print-sheet-header">
+          <strong>圖號 04｜燈具組合全剖面圖（Section A-A）與細部零件剖面詳圖</strong>
+          <span>單位：mm ｜ 標註比例：全剖面 1:2、細部剖面 1:1</span>
+        </div>
+        <div class="views-grid-2">
+          <!-- 4-1 整體組合全剖面圖 -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">燈具組合全剖面圖 (Section A-A)</h2>
+              <span class="scale-badge">比例 1:2</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="fullSectionSvg" viewBox="0 0 420 520" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- 45度剖面線圖樣 -->
+                  <pattern id="hatch45" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="0" y2="8" stroke="#5c534b" stroke-width="1.1" />
+                  </pattern>
+                  <pattern id="hatch135" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="0" y2="8" stroke="#7a7067" stroke-width="1.1" />
+                  </pattern>
+                </defs>
+                <g id="full_section_layer"></g>
+                <text x="210" y="498" text-anchor="middle" class="svg-caption">全剖面圖 Section A-A（呈現內部穿線通孔與螺紋配合｜比例 1:2）</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 4-2 細部零件剖面詳圖 (a)(b) 與 (d) -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">關鍵零件細部剖面圖 (a)(b) ＆ (d)</h2>
+              <span class="scale-badge">比例 1:1</span>
+            </div>
+            <div class="svg-frame">
+              <svg id="detailSectionSvg" viewBox="0 0 420 520" xmlns="http://www.w3.org/2000/svg">
+                <g id="detail_section_layer"></g>
+                <text x="210" y="498" text-anchor="middle" class="svg-caption">零件 (a)(b) 套合剖面與 (d) 階梯底座剖面詳圖｜比例 1:1</text>
+              </svg>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 底部圖面匯出卡片 -->
+      <section class="card export-card no-print">
+        <div class="export-bar">
+          <div>
+            <h2 class="card-title">單張圖面匯出 ＆ 整套 A4 PDF 列印</h2>
+            <p class="param-desc" style="margin-top: 3px;">可單獨匯出高解析 JPEG / 1:1 DXF，或按右上角「列印／輸出 A4 PDF 圖組」一次產出 4 張完整 A4 圖紙</p>
+          </div>
+          <div class="export-controls">
+            <select id="exportSelect">
+              <option value="overallFrontSvg">01-1 整體正視圖</option>
+              <option value="overallTopSvg">01-2 整體俯視圖</option>
+              <option value="overallRightSvg">01-3 整體右側視圖</option>
+              <option value="partASvg">02-1 零件 (a) 三視圖</option>
+              <option value="partBSvg">02-2 零件 (b) 三視圖</option>
+              <option value="partCSvg">02-3 零件 (c) 三視圖</option>
+              <option value="partDSvg">02-4 零件 (d) 三視圖</option>
+              <option value="isoAssembledSvg">03-1 整體立體圖</option>
+              <option value="isoExplodedSvg">03-2 構造爆炸圖</option>
+              <option value="fullSectionSvg">04-1 組合全剖面圖</option>
+              <option value="detailSectionSvg">04-2 細部零件剖面圖</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnExportJpg">匯出單張 JPEG</button>
+            <button type="button" class="btn" id="btnExportDxf">匯出 DXF (mm)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULTS = {
+      d_w: 160,
+      d_h: 17,
+      c_h: 220,
+      c_w: 13,
+      b_w: 32,
+      a_w: 32,
+      top_w: 300
+    };
+
+    const inputs = {
+      d_w: document.getElementById("in_d_w"),
+      d_h: document.getElementById("in_d_h"),
+      c_h: document.getElementById("in_c_h"),
+      c_w: document.getElementById("in_c_w"),
+      b_w: document.getElementById("in_b_w"),
+      a_w: document.getElementById("in_a_w"),
+      top_w: document.getElementById("in_top_w")
+    };
+
+    const vals = {
+      d_w: document.getElementById("val_d_w"),
+      d_h: document.getElementById("val_d_h"),
+      c_h: document.getElementById("val_c_h"),
+      c_w: document.getElementById("val_c_w"),
+      b_w: document.getElementById("val_b_w"),
+      a_w: document.getElementById("val_a_w"),
+      top_w: document.getElementById("val_top_w")
+    };
+
+    const descs = {
+      d_w: document.getElementById("desc_d_w"),
+      d_h: document.getElementById("desc_d_h"),
+      c_h: document.getElementById("desc_c_h"),
+      c_w: document.getElementById("desc_c_w"),
+      b_w: document.getElementById("desc_b_w"),
+      a_w: document.getElementById("desc_a_w"),
+      top_w: document.getElementById("desc_top_w")
+    };
+
+    // 主分頁切換
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
+
+    // 等角圓柱體繪製輔助函式 (30度等角投影)
+    function drawIsoCylinder(cx, topY, rx, ry, h, fillBody, fillTop, strokeColor = "#3b322c", dashed = false) {
+      const botY = topY + h;
+      const dashAttr = dashed ? 'stroke-dasharray="4 3"' : "";
+      return `
+        <path d="M ${cx - rx} ${topY} L ${cx - rx} ${botY} A ${rx} ${ry} 0 0 0 ${cx + rx} ${botY} L ${cx + rx} ${topY} Z"
+              fill="${fillBody}" stroke="${strokeColor}" stroke-width="1.3" ${dashAttr} />
+        <ellipse cx="${cx}" cy="${topY}" rx="${rx}" ry="${ry}"
+                 fill="${fillTop}" stroke="${strokeColor}" stroke-width="1.3" ${dashAttr} />
+      `;
+    }
+
+    function renderAll() {
+      const d_w = parseFloat(inputs.d_w.value);
+      const d_h = parseFloat(inputs.d_h.value);
+      const c_h = parseFloat(inputs.c_h.value);
+      const c_w = parseFloat(inputs.c_w.value);
+      const b_w = parseFloat(inputs.b_w.value);
+      const a_w = parseFloat(inputs.a_w.value);
+      const top_w = parseFloat(inputs.top_w.value);
+
+      const d_step_w = Math.round(d_w * 0.875);
+      const b_thread_w = Math.round(b_w * 0.875);
+      const a_inner_w = Math.max(10, a_w - 5);
+      const totalH = 30 + 60 + c_h + d_h;
+
+      // 更新左側數值與描述
+      vals.d_w.textContent = d_w;
+      vals.d_h.textContent = d_h;
+      vals.c_h.textContent = c_h;
+      vals.c_w.textContent = c_w;
+      vals.b_w.textContent = b_w;
+      vals.a_w.textContent = a_w;
+      vals.top_w.textContent = top_w;
+
+      descs.d_w.textContent = `手繪標註 Ø${d_w} mm（內縮階梯 Ø${d_step_w} mm）`;
+      descs.d_h.textContent = `雙層階梯底座（上盤 ${Math.round(d_h * 0.59)} mm + 下縮 ${Math.round(d_h * 0.41)} mm）`;
+      descs.c_h.textContent = `中段附手繪折斷線與底部螺紋牙口（高 ${c_h} mm）`;
+      descs.c_w.textContent = `手繪標註 Ø${c_w} mm（中心穿線孔 Ø8 mm）`;
+      descs.b_w.textContent = `手繪 C(b)：上段螺紋 Ø${b_thread_w} (高30) / 下段 Ø${b_w} (高30)`;
+      descs.a_w.textContent = `手繪 C(a)：圓筒外徑 Ø${a_w} mm / 內孔 Ø${a_inner_w} mm`;
+      descs.top_w.textContent = `手繪 A外觀 俯視圖最外圈標註 Ø${top_w} mm`;
+
+      // ================= 1. 更新整體三視圖 =================
+      const sc1 = Math.min(0.95, 365 / totalH);
+      const topY1 = 42;
+      const aH1 = 30 * sc1;
+      const b1H1 = 30 * sc1;
+      const b2H1 = 30 * sc1;
+      const cH1 = c_h * sc1;
+      const dH1 = Math.max(14, d_h * sc1 * 1.15);
+      const brkGap = 12;
+      const cEach1 = (cH1 - brkGap) / 2;
+
+      const yA = topY1;
+      const yB1 = yA + aH1;
+      const yB2 = yB1 + b1H1;
+      const yC1 = yB2 + b2H1;
+      const yC2 = yC1 + cEach1 + brkGap;
+      const yD1 = yC2 + cEach1;
+      const yD2 = yD1 + dH1 * 0.58;
+      const yEnd1 = yD1 + dH1;
+
+      // 正視圖 (cx = 185)
+      const cxF = 185;
+      const wA1 = a_w * 1.05;
+      const wB1 = b_thread_w * 1.05;
+      const wB2 = b_w * 1.05;
+      const wC1 = c_w * 1.05;
+      const wD1 = d_w * 1.0;
+      const wD2 = d_step_w * 1.0;
+
+      document.getElementById("of_a").setAttribute("x", (cxF - wA1 / 2).toFixed(1));
+      document.getElementById("of_a").setAttribute("y", yA.toFixed(1));
+      document.getElementById("of_a").setAttribute("width", wA1.toFixed(1));
+      document.getElementById("of_a").setAttribute("height", aH1.toFixed(1));
+
+      document.getElementById("of_b_top").setAttribute("x", (cxF - wB1 / 2).toFixed(1));
+      document.getElementById("of_b_top").setAttribute("y", yB1.toFixed(1));
+      document.getElementById("of_b_top").setAttribute("width", wB1.toFixed(1));
+      document.getElementById("of_b_top").setAttribute("height", b1H1.toFixed(1));
+
+      document.getElementById("of_b_bot").setAttribute("x", (cxF - wB2 / 2).toFixed(1));
+      document.getElementById("of_b_bot").setAttribute("y", yB2.toFixed(1));
+      document.getElementById("of_b_bot").setAttribute("width", wB2.toFixed(1));
+      document.getElementById("of_b_bot").setAttribute("height", b2H1.toFixed(1));
+
+      document.getElementById("of_c_up").setAttribute("x", (cxF - wC1 / 2).toFixed(1));
+      document.getElementById("of_c_up").setAttribute("y", yC1.toFixed(1));
+      document.getElementById("of_c_up").setAttribute("width", wC1.toFixed(1));
+      document.getElementById("of_c_up").setAttribute("height", cEach1.toFixed(1));
+
+      document.getElementById("of_c_lo").setAttribute("x", (cxF - wC1 / 2).toFixed(1));
+      document.getElementById("of_c_lo").setAttribute("y", yC2.toFixed(1));
+      document.getElementById("of_c_lo").setAttribute("width", wC1.toFixed(1));
+      document.getElementById("of_c_lo").setAttribute("height", cEach1.toFixed(1));
+
+      const bY1 = yC1 + cEach1;
+      const bY2 = yC2;
+      document.getElementById("of_brk_1").setAttribute("points", `${cxF - wC1 / 2 - 4},${bY1} ${cxF - 3},${bY1} ${cxF - 1},${bY1 - 6} ${cxF + 1},${bY1 + 6} ${cxF + 3},${bY1} ${cxF + wC1 / 2 + 4},${bY1}`);
+      document.getElementById("of_brk_2").setAttribute("points", `${cxF - wC1 / 2 - 4},${bY2} ${cxF - 3},${bY2} ${cxF - 1},${bY2 - 6} ${cxF + 1},${bY2 + 6} ${cxF + 3},${bY2} ${cxF + wC1 / 2 + 4},${bY2}`);
+
+      document.getElementById("of_d_top").setAttribute("x", (cxF - wD1 / 2).toFixed(1));
+      document.getElementById("of_d_top").setAttribute("y", yD1.toFixed(1));
+      document.getElementById("of_d_top").setAttribute("width", wD1.toFixed(1));
+      document.getElementById("of_d_top").setAttribute("height", (dH1 * 0.58).toFixed(1));
+
+      document.getElementById("of_d_bot").setAttribute("x", (cxF - wD2 / 2).toFixed(1));
+      document.getElementById("of_d_bot").setAttribute("y", yD2.toFixed(1));
+      document.getElementById("of_d_bot").setAttribute("width", wD2.toFixed(1));
+      document.getElementById("of_d_bot").setAttribute("height", (dH1 * 0.42).toFixed(1));
+
+      // 整體正視圖標註更新
+      document.getElementById("of_bot_ext").setAttribute("y1", yEnd1.toFixed(1));
+      document.getElementById("of_bot_ext").setAttribute("y2", yEnd1.toFixed(1));
+      document.getElementById("of_h_line").setAttribute("y2", (yEnd1 - 2).toFixed(1));
+      const midY1 = (topY1 + yEnd1) / 2;
+      const ofHText = document.getElementById("of_h_text");
+      ofHText.setAttribute("y", midY1.toFixed(1));
+      ofHText.setAttribute("transform", `rotate(-90 35 ${midY1.toFixed(1)})`);
+      ofHText.textContent = `總高 ${totalH} mm`;
+
+      const wLineY = yEnd1 + 26;
+      document.getElementById("of_w_ext_l").setAttribute("x1", (cxF - wD1 / 2).toFixed(1));
+      document.getElementById("of_w_ext_l").setAttribute("x2", (cxF - wD1 / 2).toFixed(1));
+      document.getElementById("of_w_ext_l").setAttribute("y1", (yEnd1 + 3).toFixed(1));
+      document.getElementById("of_w_ext_l").setAttribute("y2", (wLineY + 6).toFixed(1));
+
+      document.getElementById("of_w_ext_r").setAttribute("x1", (cxF + wD1 / 2).toFixed(1));
+      document.getElementById("of_w_ext_r").setAttribute("x2", (cxF + wD1 / 2).toFixed(1));
+      document.getElementById("of_w_ext_r").setAttribute("y1", (yEnd1 + 3).toFixed(1));
+      document.getElementById("of_w_ext_r").setAttribute("y2", (wLineY + 6).toFixed(1));
+
+      document.getElementById("of_w_line").setAttribute("x1", (cxF - wD1 / 2 + 2).toFixed(1));
+      document.getElementById("of_w_line").setAttribute("x2", (cxF + wD1 / 2 - 2).toFixed(1));
+      document.getElementById("of_w_line").setAttribute("y1", wLineY.toFixed(1));
+      document.getElementById("of_w_line").setAttribute("y2", wLineY.toFixed(1));
+      document.getElementById("of_w_text").setAttribute("y", (wLineY + 18).toFixed(1));
+      document.getElementById("of_w_text").textContent = `底座外徑 Ø${d_w} mm`;
+
+      // 整體俯視圖
+      const scTop = 0.45;
+      const rShade = top_w * scTop;
+      const rBase = d_w * scTop;
+      const rStep = d_step_w * scTop;
+      const rCollar = Math.max(12, Math.max(a_w, b_w) * scTop * 1.1);
+      const rPole = Math.max(7, c_w * scTop * 1.3);
+
+      document.getElementById("ot_shade").setAttribute("r", rShade.toFixed(1));
+      document.getElementById("ot_base").setAttribute("r", rBase.toFixed(1));
+      document.getElementById("ot_step").setAttribute("r", rStep.toFixed(1));
+      document.getElementById("ot_collar").setAttribute("r", rCollar.toFixed(1));
+      document.getElementById("ot_pole").setAttribute("r", rPole.toFixed(1));
+      document.getElementById("ot_note_top").textContent = `中心孔 Ø8 / 接頭 Ø${b_w}`;
+      document.getElementById("ot_note_base").textContent = `底座 Ø${d_w}`;
+      document.getElementById("ot_dim_l").setAttribute("x1", (180 - rShade).toFixed(1));
+      document.getElementById("ot_dim_l").setAttribute("x2", (180 - rShade).toFixed(1));
+      document.getElementById("ot_dim_r").setAttribute("x1", (180 + rShade).toFixed(1));
+      document.getElementById("ot_dim_r").setAttribute("x2", (180 + rShade).toFixed(1));
+      document.getElementById("ot_dim_line").setAttribute("x1", (180 - rShade + 2).toFixed(1));
+      document.getElementById("ot_dim_line").setAttribute("x2", (180 + rShade - 2).toFixed(1));
+      document.getElementById("ot_dim_text").textContent = `頂部投影外徑 Ø${top_w} mm`;
+
+      // 整體右側視圖 (cx = 175)
+      const cxR = 175;
+      document.getElementById("or_a").setAttribute("x", (cxR - wA1 / 2).toFixed(1));
+      document.getElementById("or_a").setAttribute("y", yA.toFixed(1));
+      document.getElementById("or_a").setAttribute("width", wA1.toFixed(1));
+      document.getElementById("or_a").setAttribute("height", aH1.toFixed(1));
+      const aInW1 = a_inner_w * 1.05;
+      document.getElementById("or_a_hl").setAttribute("x1", (cxR - aInW1 / 2).toFixed(1));
+      document.getElementById("or_a_hl").setAttribute("x2", (cxR - aInW1 / 2).toFixed(1));
+      document.getElementById("or_a_hl").setAttribute("y1", yA.toFixed(1));
+      document.getElementById("or_a_hl").setAttribute("y2", (yA + aH1).toFixed(1));
+      document.getElementById("or_a_hr").setAttribute("x1", (cxR + aInW1 / 2).toFixed(1));
+      document.getElementById("or_a_hr").setAttribute("x2", (cxR + aInW1 / 2).toFixed(1));
+      document.getElementById("or_a_hr").setAttribute("y1", yA.toFixed(1));
+      document.getElementById("or_a_hr").setAttribute("y2", (yA + aH1).toFixed(1));
+
+      document.getElementById("or_b_top").setAttribute("x", (cxR - wB1 / 2).toFixed(1));
+      document.getElementById("or_b_top").setAttribute("y", yB1.toFixed(1));
+      document.getElementById("or_b_top").setAttribute("width", wB1.toFixed(1));
+      document.getElementById("or_b_top").setAttribute("height", b1H1.toFixed(1));
+
+      document.getElementById("or_b_bot").setAttribute("x", (cxR - wB2 / 2).toFixed(1));
+      document.getElementById("or_b_bot").setAttribute("y", yB2.toFixed(1));
+      document.getElementById("or_b_bot").setAttribute("width", wB2.toFixed(1));
+      document.getElementById("or_b_bot").setAttribute("height", b2H1.toFixed(1));
+
+      document.getElementById("or_c_up").setAttribute("x", (cxR - wC1 / 2).toFixed(1));
+      document.getElementById("or_c_up").setAttribute("y", yC1.toFixed(1));
+      document.getElementById("or_c_up").setAttribute("width", wC1.toFixed(1));
+      document.getElementById("or_c_up").setAttribute("height", cEach1.toFixed(1));
+
+      document.getElementById("or_c_lo").setAttribute("x", (cxR - wC1 / 2).toFixed(1));
+      document.getElementById("or_c_lo").setAttribute("y", yC2.toFixed(1));
+      document.getElementById("or_c_lo").setAttribute("width", wC1.toFixed(1));
+      document.getElementById("or_c_lo").setAttribute("height", cEach1.toFixed(1));
+
+      document.getElementById("or_brk_1").setAttribute("points", `${cxR - wC1 / 2 - 4},${bY1} ${cxR - 3},${bY1} ${cxR - 1},${bY1 - 6} ${cxR + 1},${bY1 + 6} ${cxR + 3},${bY1} ${cxR + wC1 / 2 + 4},${bY1}`);
+      document.getElementById("or_brk_2").setAttribute("points", `${cxR - wC1 / 2 - 4},${bY2} ${cxR - 3},${bY2} ${cxR - 1},${bY2 - 6} ${cxR + 1},${bY2 + 6} ${cxR + 3},${bY2} ${cxR + wC1 / 2 + 4},${bY2}`);
+
+      document.getElementById("or_d_top").setAttribute("x", (cxR - wD1 / 2).toFixed(1));
+      document.getElementById("or_d_top").setAttribute("y", yD1.toFixed(1));
+      document.getElementById("or_d_top").setAttribute("width", wD1.toFixed(1));
+      document.getElementById("or_d_top").setAttribute("height", (dH1 * 0.58).toFixed(1));
+
+      document.getElementById("or_d_bot").setAttribute("x", (cxR - wD2 / 2).toFixed(1));
+      document.getElementById("or_d_bot").setAttribute("y", yD2.toFixed(1));
+      document.getElementById("or_d_bot").setAttribute("width", wD2.toFixed(1));
+      document.getElementById("or_d_bot").setAttribute("height", (dH1 * 0.42).toFixed(1));
+
+      const rightTextX = Math.max(264, cxR + wD1 / 2 + 8);
+      ["or_dim_a", "or_dim_b", "or_dim_c", "or_dim_d"].forEach((id) => document.getElementById(id).setAttribute("x", rightTextX.toFixed(1)));
+      document.getElementById("or_dim_a").setAttribute("y", (yA + aH1 * 0.65).toFixed(1));
+      document.getElementById("or_dim_b").setAttribute("y", (yB1 + b1H1).toFixed(1));
+      document.getElementById("or_dim_c").setAttribute("y", ((yC1 + yD1) / 2).toFixed(1));
+      document.getElementById("or_dim_c").textContent = `(c) H=${c_h}`;
+      document.getElementById("or_dim_d").setAttribute("y", (yD1 + dH1 * 0.7).toFixed(1));
+      document.getElementById("or_dim_d").textContent = `(d) H=${d_h}`;
+
+      // ================= 2. 更新各零件三視圖 =================
+      // 零件 (a)
+      const paR = Math.min(44, a_w * 0.95);
+      const paInR = paR * (a_inner_w / a_w);
+      document.getElementById("pa_top_out").setAttribute("r", paR.toFixed(1));
+      document.getElementById("pa_top_in").setAttribute("r", paInR.toFixed(1));
+      document.getElementById("pa_top_dim").textContent = `外徑 Ø${a_w} / 內孔 Ø${a_inner_w}`;
+      document.getElementById("pa_fr_rect").setAttribute("x", (115 - paR).toFixed(1));
+      document.getElementById("pa_fr_rect").setAttribute("width", (paR * 2).toFixed(1));
+      document.getElementById("pa_fr_hl").setAttribute("x1", (115 - paInR).toFixed(1));
+      document.getElementById("pa_fr_hl").setAttribute("x2", (115 - paInR).toFixed(1));
+      document.getElementById("pa_fr_hr").setAttribute("x1", (115 + paInR).toFixed(1));
+      document.getElementById("pa_fr_hr").setAttribute("x2", (115 + paInR).toFixed(1));
+      document.getElementById("pa_fr_w").textContent = `W = Ø${a_w} mm`;
+      document.getElementById("pa_rt_rect").setAttribute("x", (305 - paR).toFixed(1));
+      document.getElementById("pa_rt_rect").setAttribute("width", (paR * 2).toFixed(1));
+      document.getElementById("pa_rt_hl").setAttribute("x1", (305 - paInR).toFixed(1));
+      document.getElementById("pa_rt_hl").setAttribute("x2", (305 - paInR).toFixed(1));
+      document.getElementById("pa_rt_hr").setAttribute("x1", (305 + paInR).toFixed(1));
+      document.getElementById("pa_rt_hr").setAttribute("x2", (305 + paInR).toFixed(1));
+
+      // 零件 (b)
+      const pbR = Math.min(44, b_w * 0.95);
+      const pbMidR = pbR * 0.875;
+      const pbInR = Math.max(8, pbR * (c_w / b_w));
+      document.getElementById("pb_top_out").setAttribute("r", pbR.toFixed(1));
+      document.getElementById("pb_top_mid").setAttribute("r", pbMidR.toFixed(1));
+      document.getElementById("pb_top_in").setAttribute("r", pbInR.toFixed(1));
+      document.getElementById("pb_top_dim").textContent = `Ø${b_w} / 螺紋Ø${b_thread_w} / 孔Ø${c_w}`;
+
+      document.getElementById("pb_fr_top").setAttribute("x", (115 - pbMidR).toFixed(1));
+      document.getElementById("pb_fr_top").setAttribute("width", (pbMidR * 2).toFixed(1));
+      [1, 2, 3].forEach((i) => {
+        document.getElementById(`pb_th_${i}`).setAttribute("x1", (115 - pbMidR).toFixed(1));
+        document.getElementById(`pb_th_${i}`).setAttribute("x2", (115 + pbMidR).toFixed(1));
+      });
+      document.getElementById("pb_fr_bot").setAttribute("x", (115 - pbR).toFixed(1));
+      document.getElementById("pb_fr_bot").setAttribute("width", (pbR * 2).toFixed(1));
+      document.getElementById("pb_fr_hl").setAttribute("x1", (115 - pbInR).toFixed(1));
+      document.getElementById("pb_fr_hl").setAttribute("x2", (115 - pbInR).toFixed(1));
+      document.getElementById("pb_fr_hr").setAttribute("x1", (115 + pbInR).toFixed(1));
+      document.getElementById("pb_fr_hr").setAttribute("x2", (115 + pbInR).toFixed(1));
+      document.getElementById("pb_fr_w").textContent = `總高 60 / 外徑 Ø${b_w}`;
+
+      document.getElementById("pb_rt_top").setAttribute("x", (305 - pbMidR).toFixed(1));
+      document.getElementById("pb_rt_top").setAttribute("width", (pbMidR * 2).toFixed(1));
+      document.getElementById("pb_rt_bot").setAttribute("x", (305 - pbR).toFixed(1));
+      document.getElementById("pb_rt_bot").setAttribute("width", (pbR * 2).toFixed(1));
+      document.getElementById("pb_rt_hl").setAttribute("x1", (305 - pbInR).toFixed(1));
+      document.getElementById("pb_rt_hl").setAttribute("x2", (305 - pbInR).toFixed(1));
+      document.getElementById("pb_rt_hr").setAttribute("x1", (305 + pbInR).toFixed(1));
+      document.getElementById("pb_rt_hr").setAttribute("x2", (305 + pbInR).toFixed(1));
+      document.getElementById("pb_rt_hole").textContent = `貫穿孔 Ø${c_w} mm`;
+
+      // 零件 (c)
+      const pcW = Math.max(12, c_w * 1.4);
+      document.getElementById("pc_top_out").setAttribute("r", (pcW / 2 + 6).toFixed(1));
+      document.getElementById("pc_top_dim").textContent = `外徑 Ø${c_w} / 穿線孔 Ø8`;
+      document.getElementById("pc_fr_up").setAttribute("x", (210 - pcW / 2).toFixed(1));
+      document.getElementById("pc_fr_up").setAttribute("width", pcW.toFixed(1));
+      document.getElementById("pc_fr_lo").setAttribute("x", (210 - pcW / 2).toFixed(1));
+      document.getElementById("pc_fr_lo").setAttribute("width", pcW.toFixed(1));
+      document.getElementById("pc_fr_th").setAttribute("x", (210 - (pcW - 2) / 2).toFixed(1));
+      document.getElementById("pc_fr_th").setAttribute("width", (pcW - 2).toFixed(1));
+      document.getElementById("pc_fr_h").textContent = `H = ${c_h} mm`;
+      document.getElementById("pc_rt_up").setAttribute("x", (340 - pcW / 2).toFixed(1));
+      document.getElementById("pc_rt_up").setAttribute("width", pcW.toFixed(1));
+      document.getElementById("pc_rt_lo").setAttribute("x", (340 - pcW / 2).toFixed(1));
+      document.getElementById("pc_rt_lo").setAttribute("width", pcW.toFixed(1));
+      document.getElementById("pc_rt_th").setAttribute("x", (340 - (pcW - 2) / 2).toFixed(1));
+      document.getElementById("pc_rt_th").setAttribute("width", (pcW - 2).toFixed(1));
+
+      // 零件 (d)
+      const pdR = Math.min(56, d_w * 0.34);
+      const pdStepR = pdR * 0.875;
+      document.getElementById("pd_top_out").setAttribute("r", pdR.toFixed(1));
+      document.getElementById("pd_top_step").setAttribute("r", pdStepR.toFixed(1));
+      document.getElementById("pd_top_dim").textContent = `外徑 Ø${d_w} / 內階梯 Ø${d_step_w}`;
+      document.getElementById("pd_fr_top").setAttribute("x", (105 - pdR).toFixed(1));
+      document.getElementById("pd_fr_top").setAttribute("width", (pdR * 2).toFixed(1));
+      document.getElementById("pd_fr_bot").setAttribute("x", (105 - pdStepR).toFixed(1));
+      document.getElementById("pd_fr_bot").setAttribute("width", (pdStepR * 2).toFixed(1));
+      document.getElementById("pd_fr_h").textContent = `H=${d_h}`;
+      document.getElementById("pd_fr_w").textContent = `上 Ø${d_w} / 下 Ø${d_step_w}`;
+      document.getElementById("pd_rt_top").setAttribute("x", (310 - pdR).toFixed(1));
+      document.getElementById("pd_rt_top").setAttribute("width", (pdR * 2).toFixed(1));
+      document.getElementById("pd_rt_bot").setAttribute("x", (310 - pdStepR).toFixed(1));
+      document.getElementById("pd_rt_bot").setAttribute("width", (pdStepR * 2).toFixed(1));
+
+      // ================= 3. 更新等角立體圖 & 構造爆炸圖 =================
+      const isoCx = 195;
+      const scIso = Math.min(0.85, 340 / totalH);
+      const rxBase = d_w * 0.56;
+      const ryBase = rxBase * 0.34;
+      const rxStep = d_step_w * 0.56;
+      const ryStep = rxStep * 0.34;
+      const hBaseTop = Math.max(8, d_h * scIso * 0.65);
+      const hBaseBot = Math.max(6, d_h * scIso * 0.45);
+
+      const rxPole = Math.max(6, c_w * 0.65);
+      const ryPole = rxPole * 0.36;
+      const hPole = c_h * scIso;
+
+      const rxB = b_w * 0.65;
+      const ryB = rxB * 0.36;
+      const rxBTop = b_thread_w * 0.65;
+      const ryBTop = rxBTop * 0.36;
+      const hBEach = 26 * scIso;
+
+      const rxA = a_w * 0.65;
+      const ryA = rxA * 0.36;
+      const rxAIn = a_inner_w * 0.65;
+      const ryAIn = rxAIn * 0.36;
+      const hA = 26 * scIso;
+
+      // 3-1 組合立體圖 (從下往上堆疊)
+      const baseBotY = 415;
+      const baseTopY = baseBotY - hBaseTop;
+      const poleTopY = baseTopY - hPole;
+      const bBotTopY = poleTopY - hBEach;
+      const bTopTopY = bBotTopY - hBEach;
+      const aTopY = bTopTopY - hA;
+
+      let asmHtml = `
+        <line x1="${isoCx}" y1="${aTopY - 25}" x2="${isoCx}" y2="${baseBotY + 35}" stroke="#c8bfb2" stroke-width="1" stroke-dasharray="8 3 2 3" />
+        ${drawIsoCylinder(isoCx, baseBotY, rxStep, ryStep, hBaseBot, "#b3a490", "#c5b9a8")}
+        ${drawIsoCylinder(isoCx, baseTopY, rxBase, ryBase, hBaseTop, "#c5b9a8", "#dfd7cb")}
+        ${drawIsoCylinder(isoCx, poleTopY, rxPole, ryPole, hPole, "#b3a490", "#c5b9a8")}
+        ${drawIsoCylinder(isoCx, bBotTopY, rxB, ryB, hBEach, "#dfd7cb", "#ebe6de")}
+        ${drawIsoCylinder(isoCx, bTopTopY, rxBTop, ryBTop, hBEach, "#d5cbbd", "#e3dbd0")}
+        ${drawIsoCylinder(isoCx, aTopY, rxA, ryA, hA, "#dfd7cb", "#ebe6de")}
+        <ellipse cx="${isoCx}" cy="${aTopY}" rx="${rxAIn}" ry="${ryAIn}" fill="#a69885" stroke="#3b322c" stroke-width="1.1" />
+        <text x="${isoCx + rxA + 18}" y="${aTopY + 14}" class="svg-part-label">(a)+(b) 頂部接頭組</text>
+        <text x="${isoCx + rxPole + 18}" y="${(poleTopY + baseTopY) / 2}" class="svg-part-label">(c) 立桿 Ø${c_w}</text>
+        <text x="${isoCx + rxBase + 12}" y="${baseTopY + 10}" class="svg-part-label">(d) 底座 Ø${d_w}</text>
+      `;
+      document.getElementById("iso_assembled_layer").innerHTML = asmHtml;
+
+      // 3-2 構造爆炸圖 (拉開間距並標示組裝虛線)
+      const expGap = 32;
+      const eBaseBotY = 435;
+      const eBaseTopY = eBaseBotY - hBaseTop;
+      const ePoleTopY = eBaseTopY - expGap - hPole * 0.72;
+      const eBBotTopY = ePoleTopY - expGap - hBEach;
+      const eBTopTopY = eBBotTopY - hBEach;
+      const eATopY = eBTopTopY - expGap - hA;
+
+      let expHtml = `
+        <line x1="${isoCx}" y1="${eATopY - 20}" x2="${isoCx}" y2="${eBaseBotY + 30}" stroke="#8c4a32" stroke-width="1.1" stroke-dasharray="6 4" />
+        ${drawIsoCylinder(isoCx, eBaseBotY, rxStep, ryStep, hBaseBot, "#b3a490", "#c5b9a8")}
+        ${drawIsoCylinder(isoCx, eBaseTopY, rxBase, ryBase, hBaseTop, "#c5b9a8", "#dfd7cb")}
+        <ellipse cx="${isoCx}" cy="${eBaseTopY}" rx="${rxPole}" ry="${ryPole}" fill="#8c4a32" fill-opacity="0.3" stroke="#3b322c" stroke-width="1" />
+        ${drawIsoCylinder(isoCx, ePoleTopY, rxPole, ryPole, hPole * 0.72, "#b3a490", "#c5b9a8")}
+        ${drawIsoCylinder(isoCx, eBBotTopY, rxB, ryB, hBEach, "#dfd7cb", "#ebe6de")}
+        ${drawIsoCylinder(isoCx, eBTopTopY, rxBTop, ryBTop, hBEach, "#d5cbbd", "#e3dbd0")}
+        ${drawIsoCylinder(isoCx, eATopY, rxA, ryA, hA, "#dfd7cb", "#ebe6de")}
+        <ellipse cx="${isoCx}" cy="${eATopY}" rx="${rxAIn}" ry="${ryAIn}" fill="#a69885" stroke="#3b322c" stroke-width="1.1" />
+
+        <text x="${isoCx + rxA + 16}" y="${eATopY + 12}" class="svg-part-label">① (a) 套筒</text>
+        <text x="${isoCx + rxB + 16}" y="${eBTopTopY + hBEach}" class="svg-part-label">② (b) 螺紋接頭</text>
+        <text x="${isoCx + rxPole + 16}" y="${ePoleTopY + (hPole * 0.36)}" class="svg-part-label">③ (c) 立桿</text>
+        <text x="${isoCx + rxBase + 10}" y="${eBaseTopY + 10}" class="svg-part-label">④ (d) 底座</text>
+      `;
+      document.getElementById("iso_exploded_layer").innerHTML = expHtml;
+
+      // ================= 4. 更新剖面圖 =================
+      // 4-1 組合全剖面圖 (Section A-A)
+      const sCx = 195;
+      const sTop = 44;
+      const sSc = Math.min(0.95, 370 / totalH);
+      const sHa = 30 * sSc;
+      const sHb = 60 * sSc;
+      const sHc = c_h * sSc;
+      const sHd = Math.max(16, d_h * sSc * 1.2);
+
+      const sWa = a_w * 1.15;
+      const sWaIn = a_inner_w * 1.15;
+      const sWb = b_w * 1.15;
+      const sWc = c_w * 1.15;
+      const sWhole = Math.max(5, 8 * 1.15);
+      const sWd = d_w * 1.05;
+      const sWdStep = d_step_w * 1.05;
+
+      const syB = sTop + sHa;
+      const syC = syB + sHb;
+      const syD = syC + sHc;
+      const syEnd = syD + sHd;
+
+      const secHtml = `
+        <line x1="${sCx}" y1="22" x2="${sCx}" y2="${syEnd + 22}" stroke="#8c4a32" stroke-width="1.1" stroke-dasharray="10 3 2 3" />
+        <text x="${sCx}" y="18" text-anchor="middle" class="svg-dim-label" style="fill:#8c4a32;">剖面線 A - A</text>
+
+        <!-- 零件 (a) 左/右剖面壁 -->
+        <rect x="${sCx - sWa / 2}" y="${sTop}" width="${(sWa - sWaIn) / 2}" height="${sHa}" fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.3" />
+        <rect x="${sCx + sWaIn / 2}" y="${sTop}" width="${(sWa - sWaIn) / 2}" height="${sHa}" fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.3" />
+
+        <!-- 零件 (b) 左/右剖面壁 (反向剖面線區分不同零件) -->
+        <rect x="${sCx - sWb / 2}" y="${syB}" width="${(sWb - sWc) / 2}" height="${sHb}" fill="url(#hatch135)" stroke="#3b322c" stroke-width="1.3" />
+        <rect x="${sCx + sWc / 2}" y="${syB}" width="${(sWb - sWc) / 2}" height="${sHb}" fill="url(#hatch135)" stroke="#3b322c" stroke-width="1.3" />
+
+        <!-- 零件 (c) 立桿中空管壁 (中央 Ø8 穿線通孔留白) -->
+        <rect x="${sCx - sWc / 2}" y="${syB}" width="${(sWc - sWhole) / 2}" height="${sHb + sHc + sHd * 0.7}" fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.2" />
+        <rect x="${sCx + sWhole / 2}" y="${syB}" width="${(sWc - sWhole) / 2}" height="${sHb + sHc + sHd * 0.7}" fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.2" />
+
+        <!-- 零件 (d) 雙階梯底座剖面 -->
+        <polygon points="${sCx - sWd / 2},${syD} ${sCx - sWc / 2},${syD} ${sCx - sWc / 2},${syEnd} ${sCx - sWdStep / 2},${syEnd} ${sCx - sWdStep / 2},${syD + sHd * 0.58} ${sCx - sWd / 2},${syD + sHd * 0.58}"
+                 fill="url(#hatch135)" stroke="#3b322c" stroke-width="1.3" />
+        <polygon points="${sCx + sWc / 2},${syD} ${sCx + sWd / 2},${syD} ${sCx + sWd / 2},${syD + sHd * 0.58} ${sCx + sWdStep / 2},${syD + sHd * 0.58} ${sCx + sWdStep / 2},${syEnd} ${sCx + sWc / 2},${syEnd}"
+                 fill="url(#hatch135)" stroke="#3b322c" stroke-width="1.3" />
+
+        <!-- 內部構造標註引線 -->
+        <line x1="${sCx}" y1="${syC + sHc * 0.4}" x2="${sCx + 75}" y2="${syC + sHc * 0.4}" stroke="#8c4a32" stroke-width="1" />
+        <text x="${sCx + 78}" y="${syC + sHc * 0.4 + 4}" class="svg-dim-label" style="fill:#8c4a32;">中心貫穿電線孔 Ø8</text>
+
+        <line x1="${sCx + sWc / 2}" y1="${syD + sHd * 0.4}" x2="${sCx + 75}" y2="${syD - 18}" stroke="#5c534b" stroke-width="1" />
+        <text x="${sCx + 78}" y="${syD - 15}" class="svg-sub-label">立桿螺紋鎖入底座</text>
+      `;
+      document.getElementById("full_section_layer").innerHTML = secHtml;
+
+      // 4-2 關鍵零件細部剖面詳圖 (上半部: a+b 放大剖面; 下半部: d 底座放大剖面)
+      const dCx = 205;
+      const zWa = a_w * 2.2;
+      const zWaIn = a_inner_w * 2.2;
+      const zWb = b_w * 2.2;
+      const zWbTop = b_thread_w * 2.2;
+      const zWc = c_w * 2.2;
+
+      const zWd = Math.min(310, d_w * 1.65);
+      const zWdStep = zWd * 0.875;
+      const zHd = Math.max(36, d_h * 2.1);
+
+      const detHtml = `
+        <text x="${dCx}" y="28" text-anchor="middle" class="svg-part-label">【細部剖面 1】頂部套筒 (a) ＋ 螺紋接頭 (b) 配合構造（比例 1:1）</text>
+        <line x1="${dCx}" y1="40" x2="${dCx}" y2="255" stroke="#b8afa2" stroke-width="1" stroke-dasharray="8 3 2 3" />
+
+        <!-- (a) 放大剖面 -->
+        <rect x="${dCx - zWa / 2}" y="52" width="${(zWa - zWaIn) / 2}" height="52" fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.4" />
+        <rect x="${dCx + zWaIn / 2}" y="52" width="${(zWa - zWaIn) / 2}" height="52" fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.4" />
+        <text x="${dCx + zWa / 2 + 12}" y="82" class="svg-sub-label">(a) 壁厚 ${((a_w - a_inner_w) / 2).toFixed(1)} mm</text>
+
+        <!-- (b) 放大剖面 -->
+        <polygon points="${dCx - zWbTop / 2},120 ${dCx - zWc / 2},120 ${dCx - zWc / 2},224 ${dCx - zWb / 2},224 ${dCx - zWb / 2},172 ${dCx - zWbTop / 2},172"
+                 fill="url(#hatch135)" stroke="#3b322c" stroke-width="1.4" />
+        <polygon points="${dCx + zWc / 2},120 ${dCx + zWbTop / 2},120 ${dCx + zWbTop / 2},172 ${dCx + zWb / 2},172 ${dCx + zWb / 2},224 ${dCx + zWc / 2},224"
+                 fill="url(#hatch135)" stroke="#3b322c" stroke-width="1.4" />
+        <text x="${dCx}" y="244" text-anchor="middle" class="svg-dim-label">中心通孔 Ø${c_w} mm（供立桿 c 穿入鎖固）</text>
+
+        <line x1="30" y1="272" x2="390" y2="272" stroke="#e2dcd2" stroke-width="1.2" />
+
+        <text x="${dCx}" y="300" text-anchor="middle" class="svg-part-label">【細部剖面 2】雙階梯底座 (d) 內部結構（比例 1:1）</text>
+        <line x1="${dCx}" y1="312" x2="${dCx}" y2="445" stroke="#b8afa2" stroke-width="1" stroke-dasharray="8 3 2 3" />
+
+        <!-- (d) 底座放大剖面 -->
+        <polygon points="${dCx - zWd / 2},330 ${dCx - zWc / 2},330 ${dCx - zWc / 2},${330 + zHd} ${dCx - zWdStep / 2},${330 + zHd} ${dCx - zWdStep / 2},${330 + zHd * 0.58} ${dCx - zWd / 2},${330 + zHd * 0.58}"
+                 fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.4" />
+        <polygon points="${dCx + zWc / 2},330 ${dCx + zWd / 2},330 ${dCx + zWd / 2},${330 + zHd * 0.58} ${dCx + zWdStep / 2},${330 + zHd * 0.58} ${dCx + zWdStep / 2},${330 + zHd} ${dCx + zWc / 2},${330 + zHd}"
+                 fill="url(#hatch45)" stroke="#3b322c" stroke-width="1.4" />
+        <text x="${dCx}" y="${330 + zHd + 22}" text-anchor="middle" class="svg-dim-label">上盤 Ø${d_w} / 內縮階梯 Ø${d_step_w} / 總厚 ${d_h} mm</text>
+      `;
+      document.getElementById("detail_section_layer").innerHTML = detHtml;
+    }
+
+    // 綁定滑桿與重設
+    Object.values(inputs).forEach((el) => el.addEventListener("input", renderAll));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      Object.keys(DEFAULTS).forEach((k) => (inputs[k].value = DEFAULTS[k]));
+      renderAll();
+    });
+
+    // 單張匯出 JPEG
+    document.getElementById("btnExportJpg").addEventListener("click", () => {
+      const targetId = document.getElementById("exportSelect").value;
+      const svgEl = document.getElementById(targetId);
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = svgEl.viewBox.baseVal.width * 2;
+        canvas.height = svgEl.viewBox.baseVal.height * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#f9f8f5";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/jpeg", 0.95);
+        link.download = `W12_${targetId}_D${inputs.d_w.value}_H${inputs.c_h.value}.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+
+    // 匯出 DXF (1:1 mm)
+    document.getElementById("btnExportDxf").addEventListener("click", () => {
+      const d_w = parseFloat(inputs.d_w.value);
+      const d_h = parseFloat(inputs.d_h.value);
+      const c_w = parseFloat(inputs.c_w.value);
+      const c_h = parseFloat(inputs.c_h.value);
+      const b_w = parseFloat(inputs.b_w.value);
+      const top_w = parseFloat(inputs.top_w.value);
+
+      const rShade = (top_w / 2).toFixed(4);
+      const rBase = (d_w / 2).toFixed(4);
+      const rStep = ((d_w * 0.875) / 2).toFixed(4);
+      const rCollar = (b_w / 2).toFixed(4);
+      const rPole = (c_w / 2).toFixed(4);
+      const rHole = (4.0).toFixed(4);
+
+      const dxf = `0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n` +
+        `0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n${rShade}\n` +
+        `0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n${rBase}\n` +
+        `0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n${rStep}\n` +
+        `0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n${rCollar}\n` +
+        `0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n${rPole}\n` +
+        `0\nCIRCLE\n8\n0\n10\n0.0\n20\n0.0\n30\n0.0\n40\n${rHole}\n` +
+        `0\nLINE\n8\n0\n10\n-${rBase}\n20\n-${(top_w / 2 + 40).toFixed(1)}\n30\n0.0\n11\n${rBase}\n21\n-${(top_w / 2 + 40).toFixed(1)}\n31\n0.0\n` +
+        `0\nLINE\n8\n0\n10\n-${rBase}\n20\n-${(top_w / 2 + 40 + d_h).toFixed(1)}\n30\n0.0\n11\n${rBase}\n21\n-${(top_w / 2 + 40 + d_h).toFixed(1)}\n31\n0.0\n` +
+        `0\nENDSEC\n0\nEOF\n`;
+
+      const blob = new Blob([dxf], { type: "application/dxf;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `lamp_W12_D${d_w}_H${30 + 60 + c_h + d_h}mm.dxf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
